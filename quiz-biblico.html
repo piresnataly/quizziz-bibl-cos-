@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Bíblico — Escrituras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Spectral:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #211d17;
+    --parchment: #eee3cc;
+    --parchment-deep: #e3d5b5;
+    --night: #1b2340;
+    --night-deep: #12172b;
+    --gold: #b8863f;
+    --gold-light: #d9ab5f;
+    --sage: #4c6444;
+    --burgundy: #7a2e2e;
+    --line: rgba(27, 35, 64, 0.16);
+    --shadow: 0 20px 50px rgba(18, 23, 43, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--night);
+  }
+
+  body {
+    font-family: 'EB Garamond', serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(184,134,63,0.18), transparent 55%),
+      radial-gradient(ellipse at 100% 110%, rgba(184,134,63,0.12), transparent 50%),
+      linear-gradient(180deg, var(--night) 0%, var(--night-deep) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 18px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 640px;
+    position: relative;
+  }
+
+  /* ribbon bookmark — signature element: progress shown as a bookmark
+     descending a bound volume, marked at each verse/question */
+  .ribbon {
+    position: absolute;
+    top: -14px;
+    right: 38px;
+    width: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 3;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+  }
+  .ribbon-cloth {
+    width: 26px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 50% 100%, 0 calc(100% - 14px));
+    transition: height 0.6s cubic-bezier(.65,0,.35,1);
+  }
+
+  .tome {
+    position: relative;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,0.5), rgba(255,255,255,0) 30%),
+      var(--parchment);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid rgba(27,35,64,0.12);
+  }
+
+  .tome::before {
+    /* bound spine */
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 16px;
+    background: linear-gradient(90deg, var(--night-deep), var(--night) 60%, rgba(27,35,64,0.15));
+  }
+
+  .tome-inner {
+    padding: 44px 42px 38px 58px;
+  }
+  @media (max-width: 520px) {
+    .tome-inner { padding: 34px 22px 30px 40px; }
+  }
+
+  header.masthead {
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .eyebrow {
+    font-family: 'Spectral', serif;
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: clamp(32px, 6vw, 44px);
+    margin: 4px 0 2px;
+    letter-spacing: 0.01em;
+  }
+  .subtitle {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: #4a4230;
+    font-size: 17px;
+    margin: 0 0 18px;
+  }
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 22px 0 26px;
+  }
+
+  /* ---------- Start screen ---------- */
+  .start-screen { text-align: center; }
+  .dropcap {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 78px;
+    line-height: 1;
+    color: var(--night);
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .start-screen p.lede {
+    font-size: 18px;
+    line-height: 1.65;
+    color: #34301f;
+    max-width: 44ch;
+    margin: 0 auto 26px;
+  }
+  .difficulty-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .chip {
+    font-family: 'Spectral', serif;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.4);
+    cursor: pointer;
+    color: #4a4230;
+    transition: all 0.2s ease;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--night);
+    color: var(--parchment);
+    border-color: var(--night);
+  }
+  .chip:hover { border-color: var(--gold); }
+
+  button.primary {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.04em;
+    background: var(--night);
+    color: var(--parchment);
+    border: 1px solid var(--gold);
+    padding: 14px 38px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s;
+  }
+  button.primary:hover { background: var(--night-deep); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(18,23,43,0.28); }
+  button.primary:focus-visible, .chip:focus-visible, button.ghost:focus-visible, .option:focus-visible {
+    outline: 3px solid var(--gold-light);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Quiz screen ---------- */
+  .quiz-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .verse-ref {
+    font-family: 'Spectral', serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .score-tag {
+    font-family: 'Spectral', serif;
+    font-size: 13px;
+    color: #55503c;
+  }
+
+  .question {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: clamp(22px, 4vw, 27px);
+    line-height: 1.34;
+    margin: 14px 0 26px;
+    color: var(--ink);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option {
+    text-align: left;
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    background: rgba(255,255,255,0.35);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .option:hover:not(:disabled) { border-color: var(--gold); background: rgba(184,134,63,0.09); }
+  .option:active:not(:disabled) { transform: scale(0.995); }
+  .option .letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 18px;
+  }
+  .option:disabled { cursor: default; }
+  .option.correct {
+    background: rgba(76,100,68,0.14);
+    border-color: var(--sage);
+  }
+  .option.correct .letter { color: var(--sage); }
+  .option.wrong {
+    background: rgba(122,46,46,0.1);
+    border-color: var(--burgundy);
+  }
+  .option.wrong .letter { color: var(--burgundy); }
+  .option.dim { opacity: 0.55; }
+
+  .feedback {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-left: 3px solid var(--gold);
+    background: rgba(184,134,63,0.08);
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: #3a3423;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback .verdict {
+    font-family: 'Spectral', serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .feedback.correct-fb .verdict { color: var(--sage); }
+  .feedback.wrong-fb .verdict { color: var(--burgundy); }
+
+  .quiz-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+  button.ghost {
+    font-family: 'Spectral', serif;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    background: transparent;
+    border: 1px solid var(--night);
+    color: var(--night);
+    padding: 10px 22px;
+    border-radius: 3px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, background 0.15s ease, color 0.15s ease;
+  }
+  button.ghost.ready { opacity: 1; pointer-events: auto; }
+  button.ghost:hover { background: var(--night); color: var(--parchment); }
+
+  /* ---------- Results screen ---------- */
+  .results { text-align: center; }
+  .results .tally {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 64px;
+    color: var(--night);
+    line-height: 1;
+    margin: 6px 0 2px;
+  }
+  .results .tally span { color: var(--gold); }
+  .results .verdict-line {
+    font-style: italic;
+    font-size: 18px;
+    color: #423c28;
+    margin: 8px 0 24px;
+  }
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .hidden { display: none !important; }
+
+  footer.credit {
+    text-align: center;
+    margin-top: 18px;
+    font-family: 'Spectral', serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(238,227,204,0.45);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="ribbon" aria-hidden="true"><div class="ribbon-cloth" id="ribbonCloth" style="height:6px"></div></div>
+
+  <main class="tome">
+    <div class="tome-inner">
+
+      <header class="masthead">
+        <div class="eyebrow">Escrituras</div>
+        <h1>Quiz Bíblico</h1>
+        <p class="subtitle">Antigo e Novo Testamento</p>
+      </header>
+      <hr class="divider">
+
+      <!-- START -->
+      <section id="startScreen" class="start-screen">
+        <span class="dropcap">N</span>
+        <p class="lede">o princípio... era a curiosidade. Ponha à prova o que você conhece das Escrituras — de Gênesis ao Apocalipse — em 10 perguntas.</p>
+
+        <div class="difficulty-row" role="group" aria-label="Escolha o nível de dificuldade">
+          <button class="chip" data-level="facil" aria-pressed="false">Nível Fácil</button>
+          <button class="chip" data-level="medio" aria-pressed="true">Nível Médio</button>
+          <button class="chip" data-level="dificil" aria-pressed="false">Nível Difícil</button>
+        </div>
+
+        <button class="primary" id="startBtn">Começar a Jornada</button>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="quizScreen" class="hidden">
+        <div class="quiz-head">
+          <span class="verse-ref" id="questionCounter">Pergunta 1 de 10</span>
+          <span class="score-tag" id="scoreTag">Acertos: 0</span>
+        </div>
+        <p class="question" id="questionText"></p>
+        <div class="options" id="optionsList"></div>
+        <div class="feedback" id="feedback">
+          <span class="verdict" id="feedbackVerdict"></span>
+          <span id="feedbackText"></span>
+        </div>
+        <div class="quiz-foot">
+          <button class="ghost" id="nextBtn">Próxima →</button>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="resultsScreen" class="hidden results">
+        <div class="eyebrow">Resultado Final</div>
+        <div class="tally"><span id="finalScore">0</span>/10</div>
+        <p class="verdict-line" id="verdictLine"></p>
+        <div class="results-actions">
+          <button class="primary" id="retryBtn">Tentar Novamente</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="credit">TAMBÉM ESCRITO ESTÁ</footer>
+</div>
+
+<script>
+(function() {
+  const BANK = {
+    facil: [
+      { q: "Quem construiu a arca para escapar do dilúvio?", options: ["Abraão", "Noé", "Moisés", "Jonas"], correct: 1, note: "Noé recebeu a instrução de Deus para construir a arca, conforme Gênesis 6." },
+      { q: "Em que cidade Jesus nasceu?", options: ["Nazaré", "Jerusalém", "Belém", "Cafarnaum"], correct: 2, note: "Jesus nasceu em Belém, cumprindo a profecia de Miqueias 5:2." },
+      { q: "Quantos discípulos Jesus escolheu como apóstolos principais?", options: ["7", "10", "12", "14"], correct: 2, note: "Jesus escolheu doze apóstolos, listados em Mateus 10 e Lucas 6." },
+      { q: "Quem traiu Jesus por trinta moedas de prata?", options: ["Pedro", "Tomé", "Judas Iscariotes", "André"], correct: 2, note: "Judas Iscariotes entregou Jesus por trinta moedas de prata, segundo Mateus 26." },
+      { q: "Qual foi o primeiro livro da Bíblia?", options: ["Êxodo", "Gênesis", "Levítico", "Salmos"], correct: 1, note: "Gênesis é o primeiro livro, narrando a criação e os patriarcas." },
+      { q: "Quem matou o gigante Golias?", options: ["Saul", "Davi", "Sansão", "Josué"], correct: 1, note: "O jovem Davi venceu Golias com uma funda, em 1 Samuel 17." },
+      { q: "Em qual mar Moisés abriu caminho para o povo de Israel?", options: ["Mar Morto", "Mar da Galileia", "Mar Vermelho", "Mar Mediterrâneo"], correct: 2, note: "Deus abriu o Mar Vermelho para a travessia de Israel, em Êxodo 14." },
+      { q: "Quem foi lançado na cova dos leões?", options: ["Daniel", "Ezequiel", "Jeremias", "Elias"], correct: 0, note: "Daniel foi lançado na cova dos leões e protegido por Deus, em Daniel 6." },
+      { q: "Quantos dias Jesus jejuou no deserto?", options: ["7", "12", "40", "50"], correct: 2, note: "Jesus jejuou quarenta dias e quarenta noites no deserto, conforme Mateus 4." },
+      { q: "Qual é o último livro do Novo Testamento?", options: ["Judas", "Apocalipse", "2 Pedro", "Hebreus"], correct: 1, note: "Apocalipse, escrito por João, encerra o cânon do Novo Testamento." }
+    ],
+    medio: [
+      { q: "Qual profeta foi engolido por um grande peixe?", options: ["Elias", "Jonas", "Amós", "Oséias"], correct: 1, note: "Jonas foi engolido por um grande peixe ao fugir de sua missão em Nínive." },
+      { q: "Quem foi vendido como escravo pelos próprios irmãos?", options: ["Benjamim", "Rúben", "José", "Judá"], correct: 2, note: "José foi vendido por seus irmãos e levado ao Egito, em Gênesis 37." },
+      { q: "Qual rei de Israel pediu sabedoria a Deus?", options: ["Davi", "Saul", "Salomão", "Roboão"], correct: 2, note: "Salomão pediu sabedoria a Deus em vez de riquezas, em 1 Reis 3." },
+      { q: "Em que monte Moisés recebeu os Dez Mandamentos?", options: ["Monte Sinai", "Monte Carmelo", "Monte das Oliveiras", "Monte Ararat"], correct: 0, note: "Os mandamentos foram entregues a Moisés no Monte Sinai, em Êxodo 20." },
+      { q: "Quem foi a primeira mulher a testemunhar a ressurreição de Jesus?", options: ["Maria, mãe de Jesus", "Marta", "Maria Madalena", "Salomé"], correct: 2, note: "Maria Madalena encontrou o túmulo vazio e viu Jesus ressuscitado, em João 20." },
+      { q: "Qual apóstolo era conhecido como coletor de impostos antes de seguir Jesus?", options: ["Mateus", "Filipe", "Tiago", "Bartolomeu"], correct: 0, note: "Mateus era publicano (coletor de impostos) antes de ser chamado por Jesus." },
+      { q: "Quantos anos os israelitas passaram no deserto?", options: ["10", "25", "40", "70"], correct: 2, note: "Israel peregrinou quarenta anos no deserto antes de entrar em Canaã." },
+      { q: "Quem sucedeu Moisés na liderança de Israel?", options: ["Calebe", "Josué", "Arão", "Finéias"], correct: 1, note: "Josué liderou Israel após Moisés, conduzindo a conquista de Canaã." },
+      { q: "Qual cidade teve seus muros derrubados após sete voltas dos israelitas?", options: ["Jericó", "Ai", "Hebrom", "Jerusalém"], correct: 0, note: "Os muros de Jericó caíram após a marcha e o toque das trombetas, em Josué 6." },
+      { q: "Quem escreveu a maior parte das epístolas do Novo Testamento?", options: ["Pedro", "João", "Paulo", "Tiago"], correct: 2, note: "O apóstolo Paulo é autor da maioria das epístolas do Novo Testamento." }
+    ],
+    dificil: [
+      { q: "Qual era o nome da sogra de Rute?", options: ["Orfa", "Noemi", "Sara", "Rebeca"], correct: 1, note: "Noemi era a sogra de Rute, protagonistas do livro de Rute." },
+      { q: "Quem foi o sumo sacerdote durante o julgamento de Jesus?", options: ["Anás", "Caifás", "Zacarias", "Eli"], correct: 1, note: "Caifás era o sumo sacerdote que presidiu o julgamento de Jesus, em Mateus 26." },
+      { q: "Qual profeta foi levado ao céu em um redemoinho, em um carro de fogo?", options: ["Eliseu", "Elias", "Isaías", "Ezequiel"], correct: 1, note: "Elias foi arrebatado ao céu num redemoinho, testemunhado por Eliseu, em 2 Reis 2." },
+      { q: "Quantos anos Matusalém viveu, segundo Gênesis?", options: ["777", "900", "969", "930"], correct: 2, note: "Matusalém viveu 969 anos, a pessoa mais longeva registrada em Gênesis 5." },
+      { q: "Qual foi o nome do servo de Abraão enviado para buscar esposa para Isaque?", options: ["Eliezer", "Labão", "Lote", "Naor"], correct: 0, note: "Eliezer de Damasco foi o servo enviado para buscar Rebeca, em Gênesis 24." },
+      { q: "Em qual ilha o apóstolo João recebeu a visão do Apocalipse?", options: ["Chipre", "Creta", "Patmos", "Malta"], correct: 2, note: "João recebeu a revelação estando exilado na ilha de Patmos." },
+      { q: "Qual rei teve seu coração endurecido diante dos pedidos de Moisés?", options: ["Nabucodonosor", "Faraó", "Dario", "Ciro"], correct: 1, note: "O Faraó do Egito teve o coração endurecido diante dos pedidos de libertação, em Êxodo." },
+      { q: "Quem foi o pai de João Batista?", options: ["Zacarias", "Simeão", "José", "Cléopas"], correct: 0, note: "Zacarias, sacerdote, foi o pai de João Batista, segundo Lucas 1." },
+      { q: "Qual era a profissão de Lucas, autor do terceiro Evangelho?", options: ["Pescador", "Médico", "Curtidor", "Escriba"], correct: 1, note: "Lucas era médico, conforme menciona Paulo em Colossenses 4:14." },
+      { q: "Qual cidade foi destruída junto com Sodoma?", options: ["Admá", "Gomorra", "Zoar", "Sodom-Adar"], correct: 1, note: "Gomorra foi destruída junto com Sodoma pelo juízo divino, em Gênesis 19." }
+    ]
+  };
+
+  let level = "medio";
+  let questions = [];
+  let idx = 0;
+  let score = 0;
+  let answered = false;
+
+  const startScreen = document.getElementById('startScreen');
+  const quizScreen = document.getElementById('quizScreen');
+  const resultsScreen = document.getElementById('resultsScreen');
+  const chips = document.querySelectorAll('.chip');
+  const startBtn = document.getElementById('startBtn');
+  const questionCounter = document.getElementById('questionCounter');
+  const scoreTag = document.getElementById('scoreTag');
+  const questionText = document.getElementById('questionText');
+  const optionsList = document.getElementById('optionsList');
+  const feedback = document.getElementById('feedback');
+  const feedbackVerdict = document.getElementById('feedbackVerdict');
+  const feedbackText = document.getElementById('feedbackText');
+  const nextBtn = document.getElementById('nextBtn');
+  const finalScore = document.getElementById('finalScore');
+  const verdictLine = document.getElementById('verdictLine');
+  const retryBtn = document.getElementById('retryBtn');
+  const ribbonCloth = document.getElementById('ribbonCloth');
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+      chip.setAttribute('aria-pressed', 'true');
+      level = chip.dataset.level;
+    });
+  });
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz() {
+    questions = shuffle(BANK[level]).slice(0, 10);
+    idx = 0;
+    score = 0;
+    answered = false;
+    startScreen.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function updateRibbon() {
+    const pct = ((idx) / questions.length) * 100;
+    ribbonCloth.style.height = Math.max(6, pct * 1.8) + 'px';
+  }
+
+  function renderQuestion() {
+    answered = false;
+    updateRibbon();
+    const item = questions[idx];
+    questionCounter.textContent = `Pergunta ${idx + 1} de ${questions.length}`;
+    scoreTag.textContent = `Acertos: ${score}`;
+    questionText.textContent = item.q;
+    feedback.classList.remove('show', 'correct-fb', 'wrong-fb');
+    nextBtn.classList.remove('ready');
+    optionsList.innerHTML = '';
+
+    const letters = ['A', 'B', 'C', 'D'];
+    item.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+      btn.addEventListener('click', () => selectAnswer(i, btn));
+      optionsList.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(i, btnEl) {
+    if (answered) return;
+    answered = true;
+    const item = questions[idx];
+    const allBtns = optionsList.querySelectorAll('.option');
+    allBtns.forEach((b, j) => {
+      b.disabled = true;
+      if (j === item.correct) b.classList.add('correct');
+      if (j === i && i !== item.correct) b.classList.add('wrong');
+      if (j !== item.correct && j !== i) b.classList.add('dim');
+    });
+
+    const isCorrect = i === item.correct;
+    if (isCorrect) score++;
+    scoreTag.textContent = `Acertos: ${score}`;
+
+    feedback.classList.add('show', isCorrect ? 'correct-fb' : 'wrong-fb');
+    feedbackVerdict.textContent = isCorrect ? 'Correto.' : 'Não desta vez.';
+    feedbackText.textContent = item.note;
+
+    nextBtn.classList.add('ready');
+    nextBtn.textContent = idx === questions.length - 1 ? 'Ver Resultado →' : 'Próxima →';
+  }
+
+  function nextQuestion() {
+    if (!answered) return;
+    idx++;
+    if (idx >= questions.length) {
+      showResults();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showResults() {
+    ribbonCloth.style.height = '180px';
+    quizScreen.classList.add('hidden');
+    resultsScreen.classList.remove('hidden');
+    finalScore.textContent = score;
+
+    let line;
+    const pct = score / questions.length;
+    if (pct === 1) line = "Perfeito! Um conhecedor das Escrituras de mão cheia.";
+    else if (pct >= 0.8) line = "Excelente conhecimento bíblico — poucos passariam despercebidos por você.";
+    else if (pct >= 0.5) line = "Bom caminho. Vale a pena revisitar algumas passagens.";
+    else line = "Um bom motivo para abrir a Bíblia com mais atenção.";
+    verdictLine.textContent = line;
+  }
+
+  startBtn.addEventListener('click', startQuiz);
+  nextBtn.addEventListener('click', nextQuestion);
+  retryBtn.addEventListener('click', () => {
+    resultsScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    ribbonCloth.style.height = '6px';
+  });
+})();
+</script>
+
+</body>
+</html>
